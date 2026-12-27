@@ -1,0 +1,9 @@
+[Sensors] -> [Edge Ring/WAL] -> [Schema & Bounds Gate] -> [SQLite: telemetry_outbox]
+                                       | (quarantine)          | (batch + cursor)
+                                       v                       v
+                               [telemetry_quarantine]    [Sync Coordinator]
+                                                               |
+                                                       (HTTP/MQTT + leases)
+                                                               v
+                                                      [Server Authority]
+                                                   (ack/reject/conflict)
