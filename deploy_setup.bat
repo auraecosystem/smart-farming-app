@@ -60,8 +60,3 @@ echo.
 echo ================================================
 echo  Your app will be FREE and available globally!
 echo ================================================
-pausedeploy_setup.bat
-   mini@mini-virtual-machine:~$ cd /home/mini/Desktop mini@mini-virtual-machine:~/Desktop$ chmod +x Sample.sh
-   mini@mini-virtual-machine:~/Desktop$ ./Sample.sh
-   Hello World
-   mini@mini-virtual-machine:~/Desktop$
