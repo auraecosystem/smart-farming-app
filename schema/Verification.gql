@@ -1,0 +1,16 @@
+-- 1. Confirm zero duplicate sequence numbers per node
+SELECT node_id, seq_no, COUNT(*) AS cnt
+FROM telemetry_outbox
+GROUP BY node_id, seq_no
+HAVING cnt > 1;
+
+-- 2. Detect stuck inflight leases past current epoch ms
+SELECT event_id, node_id, seq_no, lease_expires_ms
+FROM telemetry_outbox
+WHERE sync_state = 'inflight' AND lease_expires_ms < (strftime('%s','now') * 1000);
+
+-- 3. Inspect quarantine pressure by error code
+SELECT error_code, COUNT(*) AS frames
+FROM telemetry_quarantine
+GROUP BY error_code
+ORDER BY frames DESC;

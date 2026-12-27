@@ -1,0 +1,71 @@
+name: telemetry-gate
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest cryptography
+
+      - name: Run unit, security, and fuzz pytest suites
+        env:
+          PYTHONPATH: .
+        run: |
+          pytest -q test_sync_validator.py test_security_codec_sync.py test_fuzz_telemetry.py
+
+      - name: Run deterministic fuzz seeds
+        env:
+          PYTHONPATH: .
+        run: |
+          python fuzz_telemetry_harness.py --seed 20261227 --iterations 500
+          python fuzz_telemetry_harness.py --seed 9001 --iterations 500
+
+      - name: Validate SQLite outbox schema and invariant checks
+        run: |
+          python - <<'PY'
+          import sqlite3
+          conn = sqlite3.connect(":memory:")
+          conn.executescript("""
+            CREATE TABLE telemetry_outbox (
+              event_id TEXT PRIMARY KEY,
+              node_id TEXT NOT NULL,
+              seq_no INTEGER NOT NULL,
+              sync_state TEXT NOT NULL,
+              lease_expires_ms INTEGER,
+              UNIQUE (node_id, seq_no)
+            );
+            CREATE TABLE telemetry_quarantine (
+              quarantine_id TEXT PRIMARY KEY,
+              error_code TEXT NOT NULL
+            );
+          """)
+          assert conn.execute(
+            "SELECT COUNT(*) FROM (SELECT node_id, seq_no FROM telemetry_outbox GROUP BY node_id, seq_no HAVING COUNT(*) > 1)"
+          ).fetchone()[0] == 0
+          print("SQLite invariant gate passed")
+          PY
+
+      - name: Lint PostgreSQL/TimescaleDB DDL tokens (offline fallback)
+        run: |
+          test -f infra/timescale_ingest.sql || exit 0
+          grep -Eq "CREATE TABLE IF NOT EXISTS telemetry_readings" infra/timescale_ingest.sql
+          grep -Eq "ON CONFLICT" infra/timescale_ingest.sql

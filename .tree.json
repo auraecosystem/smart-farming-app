@@ -1,0 +1,21 @@
+{
+  "batch_id": "01945a2b-7c10-7000-8000-000000000001",
+  "schema_version": 1,
+  "client_cursor": { "channel_id": "farm:ng-01:telemetry", "last_acked_seq": 4120 },
+  "records": [
+    {
+      "event_id": "01945a2b-7c01-7000-8000-000000000104",
+      "farm_id": "farm:ng-01",
+      "node_id": "node-b4",
+      "sensor_id": "s-moisture-02",
+      "seq_no": 4121,
+      "recorded_at_ms": 1766808000000,
+      "ingested_at_ms": 1766808001250,
+      "metric": "soil_moisture_pct",
+      "value": 34.2,
+      "unit": "pct",
+      "quality_flags": 0,
+      "payload_sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+    }
+  ]
+}

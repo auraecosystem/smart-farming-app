@@ -296,7 +296,8 @@ Run the Project
 - **HTTPS**: SSL encryption in production
 - **Input Validation**: Comprehensive request validation
 - 
-[gemini](gemini.google.com)
+>[gemini](gemini.google.com/auraecosystem/smart-farming-app)
+>
 ## 🚨 Troubleshooting
 
 ### Common Issues and Solutions
