@@ -52,7 +52,7 @@ echo   SECRET_KEY=your-super-secret-key-here
 echo   FLASK_ENV=production
 echo   FLASK_DEBUG=false
 echo   TRAIN_ON_STARTUP=false
-echo   WEATHER_API_KEY=ff049be539ac8642b805155154206e4c
+echo   WEATHER_API_KEY=
 echo.
 echo 🌐 Vercel (Frontend):
 echo   REACT_APP_BACKEND_URL=https://your-railway-url.railway.app
@@ -60,4 +60,3 @@ echo.
 echo ================================================
 echo  Your app will be FREE and available globally!
 echo ================================================
-pause
